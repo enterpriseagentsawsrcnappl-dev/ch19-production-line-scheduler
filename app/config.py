@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     bedrock_model_id: str = "anthropic.claude-3-5-haiku-20241022-v1:0"
     aws_region: str = "us-east-1"
     horizon_slots: int = 48                  # slots the scheduler looks ahead
-    max_attempts: int = 5                    # PRD FR2: a failed claim retries with a new proposal, then escalates
+    max_attempts: int = 5                    # a failed claim retries with a new proposal, then escalates
     lease_seconds: int = 60                  # a claim expires unless renewed, so a crashed agent cannot hold it
 
 

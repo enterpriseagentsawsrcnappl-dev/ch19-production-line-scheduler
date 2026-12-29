@@ -26,7 +26,7 @@ app = FastAPI(
     version="0.1.0",
     description="One scheduler agent per production line claims machine slots with conditional writes, retries a "
                 "failed claim with a new proposal, releases claims when a machine goes down, and escalates conflicts "
-                "to the plant manager. PRD: PRD-CH19-PRODUCTION-LINE-SCHEDULER.",
+                "to the plant manager.",
 )
 
 

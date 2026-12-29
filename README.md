@@ -5,10 +5,59 @@ shared slot table. Every claim is a conditional write, so two agents cannot book
 they act at the same time. A failed claim is rolled back and retried with a new proposal. A machine marked down
 releases its claims. A conflict that cannot be resolved goes to the plant manager. All machines and jobs are synthetic.
 
-PRD: [PRD-CH19-PRODUCTION-LINE-SCHEDULER](../../PRDs/PRD-CH19-PRODUCTION-LINE-SCHEDULER.md)
-
 This is a teaching exercise for chapter 19. The code runs locally with no AWS credentials. It does not control any
 machine or PLC. It is not production code.
+
+## Architecture and flow diagrams
+
+Short forms. Full diagrams with notes are in [docs/architecture.md](docs/architecture.md), [docs/request-flow.md](docs/request-flow.md), [docs/agentic-flow.md](docs/agentic-flow.md) and [docs/mcp-agent-invocations.md](docs/mcp-agent-invocations.md).
+
+Components:
+
+```mermaid
+flowchart LR
+    Lines["Line agents (threads)"] --> Sched["app/agent.py LineScheduler"]
+    Sched --> Tools["app/tools.py slot claims"]
+    Tools --> Store["app/store.py slot table (DynamoDB stand-in)"]
+```
+
+Request flow:
+
+```mermaid
+sequenceDiagram
+    participant Client as Operator client
+    participant API as app/main.py
+    participant Sched as LineScheduler
+    Client->>API: POST /v1/cycles/run
+    API->>Sched: run_cycle
+    Sched-->>API: jobs processed, scheduled, conflicts
+    API-->>Client: 200 CycleOut
+```
+
+Agentic flow:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Propose
+    Propose --> Claim: window found
+    Propose --> Conflict: no capacity
+    Claim --> Propose: slot lost, retry
+    Claim --> Scheduled: all slots claimed
+    Claim --> Conflict: attempts used up
+    Scheduled --> [*]
+    Conflict --> [*]
+```
+
+MCP and tool invocations:
+
+```mermaid
+sequenceDiagram
+    participant Agent as Line agent
+    participant MCP as app/mcp_server.py (FastMCP)
+    participant Tools as app/tools.py
+    Agent->>Tools: claim_slot, release_slot
+    MCP->>Tools: machine.slots, conflict.list, log.list
+```
 
 ## Architecture
 
@@ -43,7 +92,7 @@ Key rules:
 - Retries are bounded by `SCHED_MAX_ATTEMPTS`; after that the job becomes a conflict. No-capacity jobs become conflicts at once.
 - Machine status needs a known maintenance lead (`X-Maintenance-Lead-Id`). Conflict resolution needs a known plant manager (`X-Plant-Manager-Id`).
 - Logs carry the agent id, machine, slot, job and reason. They carry no personal data.
-- LangGraph is used because the PRD has a per-job workflow with retry and escalation.
+- LangGraph is used because the workflow is per job, with retry and escalation.
 
 ## Endpoints
 
