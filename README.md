@@ -91,7 +91,7 @@ Ports: API `19019`, PostgreSQL `25019`. Synthetic people: maintenance lead `ML-0
 - A LINE-1 job for 3 slots was submitted, then one cycle ran: `{"jobs_processed":1,"scheduled":1,"conflicts":0}`. The job ended `scheduled` on CNC-1 in slots 0, 1 and 2.
 - `POST /v1/machines/CNC-1/status` without a lead header returned HTTP 401.
 - The same call as `ML-01` with `down` returned `released: 3`, freeing the job's three slots.
-- Logs: see the next line (LOGS_RESULT).
+- `GET /v1/logs?limit=3` after a second LINE-3 job (2 slots) returned the claims, each with `agent-LINE-3` and machine `PRESS-1` (slots 0 and 1).
 
 ## Tests
 
